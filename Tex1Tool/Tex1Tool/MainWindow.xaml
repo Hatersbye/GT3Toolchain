@@ -1,0 +1,117 @@
+<Window x:Class="Tex1Tool.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Tex1 Tool" Width="1190" Height="780" MinWidth="990" MinHeight="630"
+ WindowStartupLocation="CenterScreen" AllowDrop="True" Drop="OnDrop" PreviewKeyDown="Shortcut">
+ <Grid Background="#F1F5F9" TextElement.Foreground="{StaticResource Ink}" TextElement.FontSize="14" TextElement.FontFamily="Segoe UI">
+  <Grid.RowDefinitions><RowDefinition Height="72"/><RowDefinition/><RowDefinition Height="40"/></Grid.RowDefinitions>
+  <Border Background="#12253D">
+   <DockPanel Margin="24,0">
+    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+     <Button Content="New from PNGs" Click="NewSet" Margin="0,0,8,0"/>
+     <Button Content="Open Tex1" Click="Open" ToolTip="Ctrl+O" Margin="0,0,8,0"/>
+
+
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+     <Grid Width="35" Height="35" Margin="0,0,12,0">
+      <Path Fill="#45DEB5" Data="M0 0 H16 V16 H0Z M19 19 H35 V35 H19Z"/>
+      <Path Fill="#76ABFF" Data="M19 0 H35 V16 H19Z M0 19 H16 V35 H0Z"/>
+     </Grid>
+     <TextBlock Text="Tex1 Tool" FontSize="23" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center"/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <Grid Grid.Row="1" x:Name="Workspace" Visibility="Collapsed">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="218"/><ColumnDefinition/><ColumnDefinition Width="306"/></Grid.ColumnDefinitions>
+   <Border Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+    <DockPanel Margin="14,8,14,16">
+     <StackPanel DockPanel.Dock="Top" Margin="4,0,0,14">
+      <TextBlock Text="TEXTURE SET" Style="{StaticResource Caption}"/>
+      <TextBlock x:Name="Filename" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+      <TextBlock x:Name="Stats" TextWrapping="Wrap" Foreground="{StaticResource Sub}" Margin="0,6,0,0" FontSize="12"/>
+     </StackPanel>
+     <ListBox x:Name="Textures" BorderThickness="0" SelectionChanged="SelectTexture" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+      <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+        <Border x:Name="Row" CornerRadius="6" Margin="0,2" Padding="12,10" Background="Transparent"><ContentPresenter/></Border>
+        <ControlTemplate.Triggers>
+         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#F1F5FB"/></Trigger>
+         <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#E2EDFF"/><Setter Property="Foreground" Value="#154CB0"/></Trigger>
+        </ControlTemplate.Triggers>
+       </ControlTemplate></Setter.Value></Setter>
+      </Style></ListBox.ItemContainerStyle>
+      <ListBox.ItemTemplate><DataTemplate>
+       <StackPanel>
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+        <TextBlock Text="{Binding Details}" FontSize="12" Margin="0,4,0,0"/>
+        <TextBlock Text="{Binding Summary}" FontSize="12" Foreground="{StaticResource Sub}"/>
+       </StackPanel>
+      </DataTemplate></ListBox.ItemTemplate>
+     </ListBox>
+    </DockPanel>
+   </Border>
+   <DockPanel Grid.Column="1" Margin="20,14,20,20">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+     <ComboBox x:Name="Zoom" DockPanel.Dock="Right" Width="90" SelectionChanged="Refresh"/>
+     <TextBlock x:Name="ImageSize" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="16"/>
+    </DockPanel>
+    <Grid DockPanel.Dock="Bottom" Margin="0,14,0,0">
+     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Button Content="Grid" Click="Backdrop" Padding="10,6"/><Button Content="Dark" Click="Backdrop" Padding="10,6" Margin="4,0"/><Button Content="Light" Click="Backdrop" Padding="10,6"/>
+     </StackPanel>
+     <Button Grid.Column="1" Content="Export PNG" Click="Export" Padding="12,7"/>
+    </Grid>
+    <Border BorderBrush="{StaticResource Line}" BorderThickness="1">
+     <ScrollViewer x:Name="CanvasArea" Background="{StaticResource Checker}" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" SizeChanged="ScaleImage">
+      <Image x:Name="Preview" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </ScrollViewer>
+    </Border>
+   </DockPanel>
+   <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+     <StackPanel Margin="18,6,18,20">
+      <TextBlock Style="{StaticResource Caption}" Text="PALETTE / KEYFRAME"/>
+      <ComboBox x:Name="Views" SelectionChanged="Refresh" MaxDropDownHeight="400"/>
+      <TextBlock Style="{StaticResource Caption}" Text="MIP LEVEL"/>
+      <ComboBox x:Name="Levels" SelectionChanged="Refresh"/>
+      <TextBlock x:Name="RegInfo" FontFamily="Consolas" Foreground="{StaticResource Sub}" FontSize="12" Margin="0,10,0,0"/>
+      <StackPanel x:Name="AnimationPanel">
+       <TextBlock Style="{StaticResource Caption}" Text="CLUT ANIMATION"/>
+       <DockPanel><Button DockPanel.Dock="Right" Margin="6,0,0,0" x:Name="PlayBtn" Content="Play" Click="Play" Padding="12,6"/><ComboBox x:Name="Clips" SelectionChanged="Refresh"/></DockPanel>
+       <TextBlock x:Name="Times" Foreground="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,7,0,0" FontSize="12"/>
+      </StackPanel>
+      <StackPanel x:Name="PalettePanel">
+       <TextBlock x:Name="PaletteTitle" Style="{StaticResource Caption}"/>
+       <Border Background="{StaticResource Checker}"><Image x:Name="Swatches" RenderOptions.BitmapScalingMode="NearestNeighbor" Stretch="Fill" /></Border>
+      </StackPanel>
+      <Separator Margin="0,17,0,0" Background="{StaticResource Line}"/>
+      <TextBlock Style="{StaticResource Caption}" Text="REPLACE THIS VIEW"/>
+      <CheckBox x:Name="Generate" Content="Regenerate lower mips" IsChecked="True" Margin="0,3,0,9"/>
+      <CheckBox x:Name="Strict" Content="Reject palette overflow" Margin="0,0,0,12"/>
+      <Button Content="Import PNG and save as…" Click="Replace" Style="{StaticResource Primary}"/>
+     </StackPanel>
+    </ScrollViewer>
+   </Border>
+  </Grid>
+  <Border x:Name="Welcome" Grid.Row="1" Width="650" Background="White" CornerRadius="12" VerticalAlignment="Center" Padding="42" BorderBrush="{StaticResource Line}" BorderThickness="1">
+   <StackPanel>
+    <TextBlock Foreground="{StaticResource Blue}" Text="GRAN TURISMO 3    /    GT CONCEPT" FontWeight="Bold" FontSize="12"/>
+    <TextBlock Text="Texture sets" FontWeight="SemiBold" FontSize="34" Margin="0,5,0,9"/>
+    <TextBlock Foreground="{StaticResource Sub}" TextWrapping="Wrap" LineHeight="23" FontSize="15" Text="Drop an unpacked Tex1 file here to browse its textures, inspect mip levels and play animated palettes."/>
+    <StackPanel Orientation="Horizontal" Margin="0,24,0,28">
+     <Button Content="Open Tex1" Click="Open" Style="{StaticResource Primary}"/>
+     <Button Content="New from PNGs" Click="NewSet" Margin="10,0"/>
+    </StackPanel>
+    <Separator Background="{StaticResource Line}"/>
+    <TextBlock Text="Editing an existing set" FontSize="16" FontWeight="SemiBold" Margin="0,17,0,8"/>
+    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Sub}" LineHeight="22" Text="Dump the set to an empty folder. Edit the exported PNGs, then choose Rebuild project and select tex1.json. Keep original.bin beside the manifest."/>
+   </StackPanel>
+  </Border>
+  <Border Grid.Row="2" Background="White" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}">
+   <DockPanel Margin="18,0">
+    <ProgressBar DockPanel.Dock="Right" x:Name="Progress" Visibility="Collapsed" Width="145" Height="5" IsIndeterminate="True"/>
+    <TextBlock x:Name="Status" Text="Ready    •    Ctrl+O to open a texture set" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="13"/>
+   </DockPanel>
+  </Border>
+ </Grid>
+</Window>
