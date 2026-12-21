@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>../../ModelSetTool/ModelSetTool/app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../ModelSetTool/ModelSetTool/ModelSetTool.csproj" />
+  </ItemGroup>
+  <!-- The referenced WPF assembly is bundled. Its separate launcher is not a build input. -->
+  <Target Name="OmitModelLauncher" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+        Condition="'%(ResolvedFileToPublish.RelativePath)' == 'ModelSetTool.exe' Or '%(ResolvedFileToPublish.RelativePath)' == 'ModelSetTool.deps.json' Or '%(ResolvedFileToPublish.RelativePath)' == 'ModelSetTool.runtimeconfig.json'" />
+    </ItemGroup>
+  </Target>
+</Project>
