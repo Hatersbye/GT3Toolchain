@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Tex1Tool/Tex1Tool/Memory.cs" Link="Tex1/Memory.cs" />
+    <Compile Include="../../Tex1Tool/Tex1Tool/TextureSet.cs" Link="Tex1/TextureSet.cs" />
+    <Compile Include="../../Tex1Tool/Tex1Tool/Quantizer.cs" Link="Tex1/Quantizer.cs" />
+    <Compile Include="../../Tex1Tool/Tex1Tool/Rebuild.cs" Link="Tex1/Rebuild.cs" />
+    <Compile Include="../../Tex1Tool/Tex1Tool/Builder.cs" Link="Tex1/Builder.cs" />
+    <Compile Include="../../Tex1Tool/Tex1Tool/Project.cs" Link="Tex1/Project.cs" />
+    <Compile Include="../../Tex1Tool/Tex1Tool/Editors.cs" Link="Tex1/Editors.cs" />
+    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+    <EmbeddedResource Include="bridge.py" />
+  </ItemGroup>
+</Project>
